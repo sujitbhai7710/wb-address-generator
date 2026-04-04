@@ -1,24 +1,27 @@
 'use client'
 
 import { useState, useCallback } from 'react'
-import { MapPin, Copy, RefreshCw, Clock, Map, Building2, ChevronRight, Sparkles, HomeIcon, Hash, Mail, MapPinned } from 'lucide-react'
+import { MapPin, Copy, RefreshCw, Clock, Map, Building2, ChevronRight, Sparkles, HomeIcon, Hash, Mail, MapPinned, User } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Separator } from '@/components/ui/separator'
 import { useToast } from '@/hooks/use-toast'
-import { cityData, generateAddress, type GeneratedAddress } from '@/lib/address-data'
+import { cityData, generateAddress, generateBengaliName, type GeneratedAddress } from '@/lib/address-data'
 
 interface HistoryItem {
   id: number
   address: GeneratedAddress
+  name: string
   timestamp: Date
 }
 
 export default function Home() {
   const [selectedCity, setSelectedCity] = useState('tarakeswar')
+  const [selectedGender, setSelectedGender] = useState<'boy' | 'girl'>('boy')
   const [currentAddress, setCurrentAddress] = useState<GeneratedAddress | null>(null)
+  const [currentName, setCurrentName] = useState<string | null>(null)
   const [isGenerating, setIsGenerating] = useState(false)
   const [history, setHistory] = useState<HistoryItem[]>([])
   const [addressKey, setAddressKey] = useState(0)
@@ -29,54 +32,55 @@ export default function Home() {
   const handleGenerate = useCallback(() => {
     setIsGenerating(true)
 
-    // Small delay for animation effect
     setTimeout(() => {
       const newAddress = generateAddress(selectedCity)
+      const newName = generateBengaliName(selectedGender)
       setCurrentAddress(newAddress)
+      setCurrentName(newName)
       setAddressKey((prev) => prev + 1)
       setIsGenerating(false)
 
-      // Add to history
       const newHistoryItem: HistoryItem = {
         id: Date.now(),
         address: newAddress,
+        name: newName,
         timestamp: new Date(),
       }
       setHistory((prev) => [newHistoryItem, ...prev].slice(0, 5))
     }, 300)
-  }, [selectedCity])
+  }, [selectedCity, selectedGender])
+
+  const handleCopyName = useCallback(async () => {
+    if (!currentName) return
+    try {
+      await navigator.clipboard.writeText(currentName)
+      toast({ title: 'Copied!', description: 'Name copied to clipboard.' })
+    } catch {
+      toast({ title: 'Failed to copy', variant: 'destructive' })
+    }
+  }, [currentName, toast])
 
   const handleCopy = useCallback(async () => {
     if (!currentAddress) return
+    const text = currentName
+      ? `${currentName}\n${currentAddress.fullAddress}`
+      : currentAddress.fullAddress
     try {
-      await navigator.clipboard.writeText(currentAddress.fullAddress)
-      toast({
-        title: 'Copied to clipboard!',
-        description: 'Address has been copied successfully.',
-      })
+      await navigator.clipboard.writeText(text)
+      toast({ title: 'Copied to clipboard!', description: 'Address has been copied successfully.' })
     } catch {
-      toast({
-        title: 'Failed to copy',
-        description: 'Please try copying manually.',
-        variant: 'destructive',
-      })
+      toast({ title: 'Failed to copy', variant: 'destructive' })
     }
-  }, [currentAddress, toast])
+  }, [currentAddress, currentName, toast])
 
   const handleCopyHistoryItem = useCallback(
-    async (address: string) => {
+    async (item: HistoryItem) => {
+      const text = `${item.name}\n${item.address.fullAddress}`
       try {
-        await navigator.clipboard.writeText(address)
-        toast({
-          title: 'Copied to clipboard!',
-          description: 'Address has been copied successfully.',
-        })
+        await navigator.clipboard.writeText(text)
+        toast({ title: 'Copied to clipboard!', description: 'Address has been copied successfully.' })
       } catch {
-        toast({
-          title: 'Failed to copy',
-          description: 'Please try copying manually.',
-          variant: 'destructive',
-        })
+        toast({ title: 'Failed to copy', variant: 'destructive' })
       }
     },
     [toast]
@@ -90,7 +94,6 @@ export default function Home() {
     })
   }
 
-  // Count unique post offices
   const uniquePostOffices = new Set(city.villages.map(v => v.postOffice)).size
 
   return (
@@ -112,7 +115,7 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
         {/* Hero Section */}
         <div className="relative overflow-hidden rounded-2xl">
           <div className="absolute inset-0 bg-gradient-to-br from-amber-500/10 via-orange-400/5 to-transparent" />
@@ -130,8 +133,7 @@ export default function Home() {
               </h2>
               <p className="text-muted-foreground text-sm sm:text-base leading-relaxed max-w-lg">
                 Generate realistic random residential addresses from Tarakeswar, Champadanga,
-                Arambagh, and Haripal regions of West Bengal. Each address follows proper Indian
-                postal format with real village names, correct post offices, and valid PIN codes.
+                Arambagh, and Haripal regions of West Bengal with random Bengali names.
               </p>
             </div>
             <div className="w-full sm:w-80 h-44 sm:h-48 rounded-xl overflow-hidden shadow-lg shadow-amber-200/40 flex-shrink-0">
@@ -144,40 +146,73 @@ export default function Home() {
           </div>
         </div>
 
-        {/* City Selector */}
-        <Card className="border-amber-100 shadow-sm">
-          <CardContent className="pt-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                  <Map className="w-4 h-4 text-amber-500" />
-                  Select Region
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Choose a city to generate addresses from
-                </p>
+        {/* Selectors Row: City + Gender */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* City Selector */}
+          <Card className="border-amber-100 shadow-sm">
+            <CardContent className="pt-6">
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <h3 className="font-semibold text-gray-900 flex items-center gap-2 text-sm">
+                    <Map className="w-4 h-4 text-amber-500" />
+                    Select Region
+                  </h3>
+                  <p className="text-xs text-muted-foreground">Choose a city to generate addresses from</p>
+                </div>
+                <ToggleGroup
+                  type="single"
+                  value={selectedCity}
+                  onValueChange={(value) => { if (value) setSelectedCity(value) }}
+                  className="rounded-xl border-amber-200 bg-amber-50/50 overflow-hidden flex-wrap"
+                >
+                  {Object.entries(cityData).map(([key, data]) => (
+                    <ToggleGroupItem
+                      key={key}
+                      value={key}
+                      className="data-[state=on]:bg-gradient-to-r data-[state=on]:from-amber-500 data-[state=on]:to-orange-500 data-[state=on]:text-white data-[state=on]:shadow-sm px-2.5 sm:px-4 py-2 text-xs sm:text-sm font-medium transition-all duration-200"
+                    >
+                      {data.emoji} {data.name}
+                    </ToggleGroupItem>
+                  ))}
+                </ToggleGroup>
               </div>
-              <ToggleGroup
-                type="single"
-                value={selectedCity}
-                onValueChange={(value) => {
-                  if (value) setSelectedCity(value)
-                }}
-                className="rounded-xl border-amber-200 bg-amber-50/50 overflow-hidden flex-wrap"
-              >
-                {Object.entries(cityData).map(([key, data]) => (
+            </CardContent>
+          </Card>
+
+          {/* Gender Selector */}
+          <Card className="border-amber-100 shadow-sm">
+            <CardContent className="pt-6">
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <h3 className="font-semibold text-gray-900 flex items-center gap-2 text-sm">
+                    <User className="w-4 h-4 text-amber-500" />
+                    Select Gender for Name
+                  </h3>
+                  <p className="text-xs text-muted-foreground">Choose to generate a Bengali boy or girl name</p>
+                </div>
+                <ToggleGroup
+                  type="single"
+                  value={selectedGender}
+                  onValueChange={(value) => { if (value) setSelectedGender(value as 'boy' | 'girl') }}
+                  className="rounded-xl border-amber-200 bg-amber-50/50 overflow-hidden"
+                >
                   <ToggleGroupItem
-                    key={key}
-                    value={key}
-                    className="data-[state=on]:bg-gradient-to-r data-[state=on]:from-amber-500 data-[state=on]:to-orange-500 data-[state=on]:text-white data-[state=on]:shadow-sm px-3 sm:px-5 py-2.5 text-sm font-medium transition-all duration-200"
+                    value="boy"
+                    className="data-[state=on]:bg-gradient-to-r data-[state=on]:from-blue-500 data-[state=on]:to-indigo-500 data-[state=on]:text-white data-[state=on]:shadow-sm px-6 py-2 text-sm font-medium transition-all duration-200 flex-1"
                   >
-                    {data.emoji} {data.name}
+                    &#x1F466; Boy
                   </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-            </div>
-          </CardContent>
-        </Card>
+                  <ToggleGroupItem
+                    value="girl"
+                    className="data-[state=on]:bg-gradient-to-r data-[state=on]:from-pink-500 data-[state=on]:to-rose-500 data-[state=on]:text-white data-[state=on]:shadow-sm px-6 py-2 text-sm font-medium transition-all duration-200 flex-1"
+                  >
+                    &#x1F467; Girl
+                  </ToggleGroupItem>
+                </ToggleGroup>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
 
         {/* City Info Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -227,15 +262,13 @@ export default function Home() {
             size="lg"
             className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg shadow-amber-200/50 hover:shadow-amber-300/60 transition-all duration-300 h-12 px-8 text-base font-semibold rounded-xl cursor-pointer"
           >
-            <RefreshCw
-              className={`w-5 h-5 mr-2 ${isGenerating ? 'animate-spin' : ''}`}
-            />
+            <RefreshCw className={`w-5 h-5 mr-2 ${isGenerating ? 'animate-spin' : ''}`} />
             {isGenerating ? 'Generating...' : 'Generate Address'}
           </Button>
         </div>
 
         {/* Generated Address Display */}
-        {currentAddress && (
+        {currentAddress && currentName && (
           <Card
             key={addressKey}
             className="border-2 border-amber-200 shadow-lg shadow-amber-100/50 overflow-hidden animate-in fade-in-0 slide-in-from-bottom-4 duration-500"
@@ -262,6 +295,46 @@ export default function Home() {
               </div>
             </CardHeader>
             <CardContent className="relative space-y-4">
+              {/* Name Display */}
+              <div className={`rounded-xl border p-4 sm:p-5 ${
+                selectedGender === 'boy'
+                  ? 'bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200/60'
+                  : 'bg-gradient-to-r from-pink-50 to-rose-50 border-pink-200/60'
+              }`}>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className={`w-9 h-9 rounded-full flex items-center justify-center ${
+                      selectedGender === 'boy'
+                        ? 'bg-blue-100 text-blue-600'
+                        : 'bg-pink-100 text-pink-600'
+                    }`}>
+                      <User className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <p className={`text-[10px] font-semibold uppercase tracking-wider ${
+                        selectedGender === 'boy' ? 'text-blue-600' : 'text-pink-600'
+                      }`}>
+                        {selectedGender === 'boy' ? 'Male' : 'Female'} Name
+                      </p>
+                      <p className="text-lg sm:text-xl font-bold text-gray-900">{currentName}</p>
+                    </div>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={handleCopyName}
+                    className={`h-8 w-8 flex-shrink-0 cursor-pointer ${
+                      selectedGender === 'boy'
+                        ? 'border-blue-200 hover:bg-blue-50 text-blue-600'
+                        : 'border-pink-200 hover:bg-pink-50 text-pink-600'
+                    }`}
+                    title="Copy name"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                  </Button>
+                </div>
+              </div>
+
               {/* Full Address */}
               <div className="bg-white rounded-xl border border-amber-100 p-5 sm:p-6">
                 <div className="flex items-start justify-between gap-3">
@@ -273,7 +346,7 @@ export default function Home() {
                     size="icon"
                     onClick={handleCopy}
                     className="h-9 w-9 flex-shrink-0 border-amber-200 hover:bg-amber-50 hover:border-amber-300 text-amber-700 cursor-pointer"
-                    title="Copy address"
+                    title="Copy name + address"
                   >
                     <Copy className="w-4 h-4" />
                   </Button>
@@ -287,6 +360,10 @@ export default function Home() {
                   Address Details
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="space-y-1">
+                    <p className="text-[11px] text-muted-foreground font-medium">Name</p>
+                    <p className="text-sm font-semibold text-gray-900">{currentName}</p>
+                  </div>
                   <div className="space-y-1">
                     <p className="text-[11px] text-muted-foreground font-medium">Village / Area</p>
                     <p className="text-sm font-semibold text-gray-900">{currentAddress.village}</p>
@@ -312,10 +389,6 @@ export default function Home() {
                     <p className="text-sm font-semibold text-gray-900">{city.policeStation}</p>
                   </div>
                   <div className="space-y-1">
-                    <p className="text-[11px] text-muted-foreground font-medium">Sub-Division</p>
-                    <p className="text-sm font-semibold text-gray-900">{city.subDivision}</p>
-                  </div>
-                  <div className="space-y-1">
                     <p className="text-[11px] text-muted-foreground font-medium flex items-center gap-1">
                       <Mail className="w-3 h-3" /> PIN Code
                     </p>
@@ -332,7 +405,7 @@ export default function Home() {
                   className="border-amber-200 hover:bg-amber-50 hover:border-amber-300 text-amber-700 gap-2 cursor-pointer"
                 >
                   <Copy className="w-4 h-4" />
-                  Copy Address
+                  Copy Name + Address
                 </Button>
               </div>
             </CardContent>
@@ -386,20 +459,17 @@ export default function Home() {
                           </span>
                         </div>
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-gray-800 leading-relaxed">
+                          <p className="text-sm font-semibold text-gray-900">
+                            {item.name}
+                          </p>
+                          <p className="text-sm font-medium text-gray-600 leading-relaxed mt-0.5">
                             {item.address.fullAddress}
                           </p>
                           <div className="flex items-center gap-2 mt-1.5">
-                            <Badge
-                              variant="secondary"
-                              className="text-[10px] px-1.5 py-0 bg-amber-50 text-amber-600"
-                            >
+                            <Badge variant="secondary" className="text-[10px] px-1.5 py-0 bg-amber-50 text-amber-600">
                               {item.address.city}
                             </Badge>
-                            <Badge
-                              variant="secondary"
-                              className="text-[10px] px-1.5 py-0 bg-green-50 text-green-600"
-                            >
+                            <Badge variant="secondary" className="text-[10px] px-1.5 py-0 bg-green-50 text-green-600">
                               {item.address.pin}
                             </Badge>
                             <span className="text-[11px] text-muted-foreground">
@@ -412,7 +482,7 @@ export default function Home() {
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7 flex-shrink-0 hover:bg-amber-50 cursor-pointer"
-                        onClick={() => handleCopyHistoryItem(item.address.fullAddress)}
+                        onClick={() => handleCopyHistoryItem(item)}
                       >
                         <Copy className="w-3.5 h-3.5 text-muted-foreground" />
                       </Button>
@@ -521,7 +591,7 @@ export default function Home() {
               <span>Hooghly District, West Bengal, India</span>
             </div>
             <p>
-              Addresses are randomly generated using real India Post data for testing purposes only.
+              Addresses and names are randomly generated using real data for testing purposes only.
             </p>
           </div>
         </div>

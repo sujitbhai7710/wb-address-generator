@@ -466,6 +466,66 @@ const landmarksMap: Record<string, string[]> = {
   haripal: haripalLandmarks,
 };
 
+// ======== BENGALI NAMES ========
+export const bengaliSurnames: string[] = [
+  "Sarkar", "Mondal", "Ghosh", "Das", "Mukherjee", "Banerjee", "Chatterjee",
+  "Bhattacharjee", "Samanta", "Das Gupta", "Gupta", "Sen", "Dutta", "Roy",
+  "Manna", "Shaw", "Karmakar", "Singha", "Mandal", "Jana", "Maji", "Pal",
+  "Saha", "Haldar", "Adhikari", "Pramanik", "Ghosh", "Sardar", "Biswas",
+  "Khan", "Barman", "Kundu", "Giri", "Naskar", "Bera", "Pai", "Dey",
+  "Mishra", "Chakraborty", "Dhar", "Chakrabarti", "De", "Chakraborty",
+  "Purohit", "Bhattacharya", "Mukhopadhyay", "Chattopadhyay", "Bandyopadhyay",
+  "Gangopadhyay", "Mukherji", "Banerji", "Sengupta", "Konar", "Som",
+  "Laha", "Sinha", "Bose", "Nag", "Bag", "Goswami", "Rakshit", "Datta",
+  "Hait", "Nayak", "Mukherji", "Palit", "Lahiri", "Sanyal", "Ganguly",
+  "Thakur", "Choudhury", "Maiti", "Patra", "Bhakat", "Aich", "Mallik",
+  "Podder", "Koley", "Dolui", "Sutar", "Dhibar", "Mondol", "Sikdar",
+];
+
+const bengaliBoyFirstNames: string[] = [
+  "Arjun", "Rohan", "Rahul", "Soumya", "Sourav", "Anik", "Anupam", "Anindya",
+  "Arnab", "Avik", "Bikram", "Bappi", "Bodhisattva", "Biswajit", "Chandranath",
+  "Debashis", "Debjyoti", "Deepak", "Dipak", "Gautam", "Gourab", "Himanshu",
+  "Indranil", "Jishu", "Kaushik", "Krishnendu", "Mainak", "Mithun", "Nikhil",
+  "Pijush", "Pradipta", "Pranab", "Prasanta", "Pritam", "Rajdeep", "Rajarshi",
+  "Ranojit", "Ritam", "Rupak", "Sagar", "Sanjay", "Santu", "Saswata",
+  "Shantanu", "Shouvik", "Sourin", "Subhajit", "Subham", "Sudip", "Sujay",
+  "Sujit", "Suman", "Sunil", "Supratim", "Suraj", "Tapan", "Tanmoy",
+  "Utpal", "Vikas", "Abhishek", "Aditya", "Akash", "Amit", "Ambarish",
+  "Anirban", "Ankush", "Arup", "Bharat", "Bhaskar", "Debabrata", "Dhrubajyoti",
+  "Gargi", "Joydeep", "Kalyan", "Lakshman", "Madhab", "Nabin", "Partha",
+  "Phalguni", "Rabi", "Raju", "Rana", "Rathin", "Sabyasachi", "Sanat",
+  "Siddharth", "Somnath", "Srijan", "Tarun", "Tridib", "Uttam", "Bulu",
+  "Chhoton", "Tuhin", "Ronti", "Jhilik", "Khokan", "Mantu", "Babu",
+  "Swapan", "Tapan", "Nirmal", "Gopal", "Shyamal", "Amal", "Niranjan",
+];
+
+const bengaliGirlFirstNames: string[] = [
+  "Anushka", "Anwesha", "Ankita", "Aparajita", "Bidisha", "Chandrima",
+  "Debasmita", "Deboshree", "Dipanwita", "Disha", "Gargi", "Isha",
+  "Indrani", "Jaya", "Koyel", "Laboni", "Moumita", "Mousumi",
+  "Nandini", "Oishiki", "Piu", "Poushali", "Priya", "Rimpa",
+  "Riya", "Rupam", "Saheli", "Sanchita", "Sandipta", "Shreya",
+  "Sneha", "Somiya", "Soumi", "Srabanti", "Subhra", "Suchismita",
+  "Sujata", "Tanushree", "Titas", "Titir", "Tulika", "Uma",
+  "Ananya", "Aparna", "Barsha", "Chhaya", "Dola", "Gitanjali",
+  "Jayanti", "Kamala", "Lata", "Mala", "Mamata", "Nilima",
+  "Pallabi", "Parna", "Ruma", "Sabita", "Sharmila", "Shikha",
+  "Shruti", "Sumitra", "Sunita", "Swapna", "Trina", "Keya",
+  "Banani", "Chaitali", "Dipali", "Karabi", "Mandakranta", "Ratna",
+  "Lipi", "Bhaswati", "Mrittika", "Anindita", "Piyali", "Pallavi",
+  "Chandrani", "Mohan", "Runu", "Buni", "Bhabani", "Tushi",
+  "Shimul", "Minati", "Kanak", "Alpana", "Kalyani", "Sabarna",
+];
+
+export function generateBengaliName(gender: 'boy' | 'girl'): string {
+  const surname = randomItem(bengaliSurnames);
+  const firstName = gender === 'boy'
+    ? randomItem(bengaliBoyFirstNames)
+    : randomItem(bengaliGirlFirstNames);
+  return `${firstName} ${surname}`;
+}
+
 export interface GeneratedAddress {
   fullAddress: string;
   city: string;
