@@ -1,26 +1,24 @@
 'use client'
 
 import { useState, useCallback } from 'react'
-import { MapPin, Copy, RefreshCw, Clock, Map, Building2, ChevronRight, Sparkles, HomeIcon, Hash } from 'lucide-react'
+import { MapPin, Copy, RefreshCw, Clock, Map, Building2, ChevronRight, Sparkles, HomeIcon, Hash, Mail, MapPinned } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Separator } from '@/components/ui/separator'
 import { useToast } from '@/hooks/use-toast'
-import { cityData, generateAddress } from '@/lib/address-data'
+import { cityData, generateAddress, type GeneratedAddress } from '@/lib/address-data'
 
 interface HistoryItem {
   id: number
-  address: string
-  city: string
-  pin: number
+  address: GeneratedAddress
   timestamp: Date
 }
 
 export default function Home() {
   const [selectedCity, setSelectedCity] = useState('tarakeswar')
-  const [currentAddress, setCurrentAddress] = useState<string | null>(null)
+  const [currentAddress, setCurrentAddress] = useState<GeneratedAddress | null>(null)
   const [isGenerating, setIsGenerating] = useState(false)
   const [history, setHistory] = useState<HistoryItem[]>([])
   const [addressKey, setAddressKey] = useState(0)
@@ -42,8 +40,6 @@ export default function Home() {
       const newHistoryItem: HistoryItem = {
         id: Date.now(),
         address: newAddress,
-        city: cityData[selectedCity].name,
-        pin: cityData[selectedCity].pin,
         timestamp: new Date(),
       }
       setHistory((prev) => [newHistoryItem, ...prev].slice(0, 5))
@@ -53,7 +49,7 @@ export default function Home() {
   const handleCopy = useCallback(async () => {
     if (!currentAddress) return
     try {
-      await navigator.clipboard.writeText(currentAddress)
+      await navigator.clipboard.writeText(currentAddress.fullAddress)
       toast({
         title: 'Copied to clipboard!',
         description: 'Address has been copied successfully.',
@@ -133,9 +129,9 @@ export default function Home() {
                 </span>
               </h2>
               <p className="text-muted-foreground text-sm sm:text-base leading-relaxed max-w-lg">
-                Generate realistic random residential addresses from Tarakeswar and Champadanga
-                regions of West Bengal. Each address follows proper Indian postal format with
-                real village names, correct post offices, and valid PIN codes sourced from India Post.
+                Generate realistic random residential addresses from Tarakeswar, Champadanga,
+                Arambagh, and Haripal regions of West Bengal. Each address follows proper Indian
+                postal format with real village names, correct post offices, and valid PIN codes.
               </p>
             </div>
             <div className="w-full sm:w-80 h-44 sm:h-48 rounded-xl overflow-hidden shadow-lg shadow-amber-200/40 flex-shrink-0">
@@ -167,20 +163,17 @@ export default function Home() {
                 onValueChange={(value) => {
                   if (value) setSelectedCity(value)
                 }}
-                className="rounded-xl border-amber-200 bg-amber-50/50 overflow-hidden"
+                className="rounded-xl border-amber-200 bg-amber-50/50 overflow-hidden flex-wrap"
               >
-                <ToggleGroupItem
-                  value="tarakeswar"
-                  className="data-[state=on]:bg-gradient-to-r data-[state=on]:from-amber-500 data-[state=on]:to-orange-500 data-[state=on]:text-white data-[state=on]:shadow-sm px-4 sm:px-6 py-2.5 text-sm font-medium transition-all duration-200"
-                >
-                  🛕 Tarakeswar
-                </ToggleGroupItem>
-                <ToggleGroupItem
-                  value="champadanga"
-                  className="data-[state=on]:bg-gradient-to-r data-[state=on]:from-amber-500 data-[state=on]:to-orange-500 data-[state=on]:text-white data-[state=on]:shadow-sm px-4 sm:px-6 py-2.5 text-sm font-medium transition-all duration-200"
-                >
-                  🏘️ Champadanga
-                </ToggleGroupItem>
+                {Object.entries(cityData).map(([key, data]) => (
+                  <ToggleGroupItem
+                    key={key}
+                    value={key}
+                    className="data-[state=on]:bg-gradient-to-r data-[state=on]:from-amber-500 data-[state=on]:to-orange-500 data-[state=on]:text-white data-[state=on]:shadow-sm px-3 sm:px-5 py-2.5 text-sm font-medium transition-all duration-200"
+                  >
+                    {data.emoji} {data.name}
+                  </ToggleGroupItem>
+                ))}
               </ToggleGroup>
             </div>
           </CardContent>
@@ -247,7 +240,6 @@ export default function Home() {
             key={addressKey}
             className="border-2 border-amber-200 shadow-lg shadow-amber-100/50 overflow-hidden animate-in fade-in-0 slide-in-from-bottom-4 duration-500"
           >
-            <div className="absolute inset-0 bg-gradient-to-br from-amber-50/50 via-transparent to-orange-50/30 pointer-events-none" />
             <CardHeader className="relative">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -269,13 +261,59 @@ export default function Home() {
                 </Badge>
               </div>
             </CardHeader>
-            <CardContent className="relative">
+            <CardContent className="relative space-y-4">
+              {/* Full Address */}
               <div className="bg-white rounded-xl border border-amber-100 p-5 sm:p-6">
                 <p className="text-lg sm:text-xl font-medium text-gray-900 leading-relaxed tracking-wide">
-                  {currentAddress}
+                  {currentAddress.fullAddress}
                 </p>
               </div>
-              <div className="flex justify-end mt-4">
+
+              {/* City, State, PIN breakdown section */}
+              <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl border border-amber-200/60 p-4 sm:p-5">
+                <p className="text-xs font-semibold text-amber-700 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                  <MapPinned className="w-3.5 h-3.5" />
+                  Address Details
+                </p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="space-y-1">
+                    <p className="text-[11px] text-muted-foreground font-medium">Village / Area</p>
+                    <p className="text-sm font-semibold text-gray-900">{currentAddress.village}</p>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[11px] text-muted-foreground font-medium">Post Office</p>
+                    <p className="text-sm font-semibold text-gray-900">{currentAddress.postOffice}</p>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[11px] text-muted-foreground font-medium">City</p>
+                    <p className="text-sm font-semibold text-gray-900">{currentAddress.city}</p>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[11px] text-muted-foreground font-medium">State</p>
+                    <p className="text-sm font-semibold text-gray-900">{currentAddress.state}</p>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[11px] text-muted-foreground font-medium">District</p>
+                    <p className="text-sm font-semibold text-gray-900">{city.district}</p>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[11px] text-muted-foreground font-medium">P.S.</p>
+                    <p className="text-sm font-semibold text-gray-900">{city.policeStation}</p>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[11px] text-muted-foreground font-medium">Sub-Division</p>
+                    <p className="text-sm font-semibold text-gray-900">{city.subDivision}</p>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-[11px] text-muted-foreground font-medium flex items-center gap-1">
+                      <Mail className="w-3 h-3" /> PIN Code
+                    </p>
+                    <p className="text-sm font-bold text-amber-700">{currentAddress.pin}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-end">
                 <Button
                   variant="outline"
                   size="sm"
@@ -338,20 +376,20 @@ export default function Home() {
                         </div>
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-gray-800 leading-relaxed">
-                            {item.address}
+                            {item.address.fullAddress}
                           </p>
                           <div className="flex items-center gap-2 mt-1.5">
                             <Badge
                               variant="secondary"
                               className="text-[10px] px-1.5 py-0 bg-amber-50 text-amber-600"
                             >
-                              {item.city}
+                              {item.address.city}
                             </Badge>
                             <Badge
                               variant="secondary"
                               className="text-[10px] px-1.5 py-0 bg-green-50 text-green-600"
                             >
-                              {item.pin}
+                              {item.address.pin}
                             </Badge>
                             <span className="text-[11px] text-muted-foreground">
                               {formatTime(item.timestamp)}
@@ -363,7 +401,7 @@ export default function Home() {
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7 flex-shrink-0 hover:bg-amber-50 cursor-pointer"
-                        onClick={() => handleCopyHistoryItem(item.address)}
+                        onClick={() => handleCopyHistoryItem(item.address.fullAddress)}
                       >
                         <Copy className="w-3.5 h-3.5 text-muted-foreground" />
                       </Button>
@@ -385,16 +423,15 @@ export default function Home() {
                   <h4 className="font-semibold text-sm text-gray-900">About Tarakeswar</h4>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Tarakeswar is a town and a municipality in the Hooghly district of West Bengal.
-                  It is famous for the Tarakeswar Temple dedicated to Lord Shiva, attracting
-                  thousands of pilgrims annually. Addresses cover a 5-6 km radius including
-                  nearby villages like Ramnagar, Bhimpur, Shyampur, Talpur, and more.
+                  Tarakeswar is a town and municipality in the Hooghly district, famous for
+                  the Tarakeswar Temple dedicated to Lord Shiva. Addresses cover a 5-6 km radius
+                  including nearby villages like Ramnagar, Bhimpur, Shyampur, Talpur, and more.
+                  Only PIN 712410 is used for this region.
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   <Badge variant="outline" className="text-[10px]">PIN: 712410</Badge>
                   <Badge variant="outline" className="text-[10px]">P.S. Tarakeswar</Badge>
                   <Badge variant="outline" className="text-[10px]">Hooghly District</Badge>
-                  <Badge variant="outline" className="text-[10px]">185+ localities</Badge>
                 </div>
               </div>
             </CardContent>
@@ -407,16 +444,56 @@ export default function Home() {
                   <h4 className="font-semibold text-sm text-gray-900">About Champadanga</h4>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Champadanga is a census town in the Hooghly district of West Bengal, known
-                  for its rich cultural heritage and educational institutions. The area spans
-                  a 4 km radius covering surrounding villages like Binagram, Shyampur, Ramnarayanpur,
-                  and more, all under the Champadanga Sub Post Office.
+                  Champadanga is a census town in Hooghly district, known for its rich cultural
+                  heritage and educational institutions. The area spans a 4 km radius covering
+                  villages like Binagram, Shyampur, Ramnarayanpur under the Champadanga Sub Post Office.
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   <Badge variant="outline" className="text-[10px]">PIN: 712401</Badge>
                   <Badge variant="outline" className="text-[10px]">P.S. Tarakeswar</Badge>
                   <Badge variant="outline" className="text-[10px]">Hooghly District</Badge>
-                  <Badge variant="outline" className="text-[10px]">96+ localities</Badge>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="border-amber-100 shadow-sm">
+            <CardContent className="pt-6">
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <ChevronRight className="w-4 h-4 text-amber-500" />
+                  <h4 className="font-semibold text-sm text-gray-900">About Arambagh</h4>
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Arambagh is a town, municipality, and community development block in Hooghly
+                  district, situated on the bank of the Dwarakeswar River. It is a major
+                  agricultural hub with several rice mills and cold storages, located 27 km from
+                  Tarakeswar. The block has 15 gram panchayats with 152 inhabited villages.
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  <Badge variant="outline" className="text-[10px]">PIN: 712601</Badge>
+                  <Badge variant="outline" className="text-[10px]">P.S. Arambagh</Badge>
+                  <Badge variant="outline" className="text-[10px]">Hooghly District</Badge>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="border-amber-100 shadow-sm">
+            <CardContent className="pt-6">
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <ChevronRight className="w-4 h-4 text-amber-500" />
+                  <h4 className="font-semibold text-sm text-gray-900">About Haripal</h4>
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Haripal is a village and CD Block headquarters in Chandannagore subdivision
+                  of Hooghly district. Known for the historic Dwarhatta temples and Vivekananda
+                  Mahavidyalaya. The CD block has 15 gram panchayats with 152 inhabited villages
+                  spread across a predominantly rural landscape.
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  <Badge variant="outline" className="text-[10px]">PIN: 712403</Badge>
+                  <Badge variant="outline" className="text-[10px]">P.S. Haripal</Badge>
+                  <Badge variant="outline" className="text-[10px]">Hooghly District</Badge>
                 </div>
               </div>
             </CardContent>

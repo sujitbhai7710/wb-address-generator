@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Random Address Generator - West Bengal",
-  description: "Generate random valid addresses from Tarakeswar and Champadanga regions of Hooghly District, West Bengal.",
-  keywords: ["address generator", "West Bengal", "Hooghly", "Tarakeswar", "Champadanga", "random address", "India"],
+  description: "Generate random valid addresses from Tarakeswar, Champadanga, Arambagh, and Haripal regions of Hooghly District, West Bengal.",
+  keywords: ["address generator", "West Bengal", "Hooghly", "Tarakeswar", "Champadanga", "Arambagh", "Haripal", "random address", "India"],
   icons: {
     icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
   },

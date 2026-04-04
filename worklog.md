@@ -44,3 +44,22 @@ Build a single-page Random Address Generator website for West Bengal addresses, 
 - `npm run lint` passed with zero errors
 - Dev server compiled successfully with no warnings
 - Page loads at `GET / 200` status
+
+---
+## Task ID: 4 - Add Arambagh & Haripal + Address Details Section
+
+### Work Task
+Add two new cities (Arambagh and Haripal) to the address generator and add a City/State/PIN breakdown section below the generated address.
+
+### Work Summary
+
+**Research:**
+- Arambagh: Wikipedia CD Block page, India Post PIN sites → PIN 712601, Arambagh subdivision, 15 GPs, 152 villages, post offices: Arambagh H.O., Arambagh Court S.O., Krishnapur S.O., Natunbazar S.O., Paschim Shibpur B.O.
+- Haripal: Wikipedia CD Block page, India Post PIN sites → PIN 712403, Chandannagore subdivision, 15 GPs, 152 villages, post offices: Haripal S.O., Basuri B.O., Dalapatipur B.O., Mora B.O.
+
+**Files Modified:**
+1. `address-data.ts` - Added Arambagh (60 villages) and Haripal (47 villages) with correct PO mappings, local paras, landmarks. Updated `generateAddress()` to return `GeneratedAddress` object with structured data.
+2. `page.tsx` - Updated to 4-city toggle, added Address Details section below full address showing Village, Post Office, City, State, District, P.S., Sub-Division, PIN Code. Added info cards for all 4 cities.
+3. `layout.tsx` - Updated metadata keywords.
+
+**Build:** Successful, zero errors.
