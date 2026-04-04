@@ -63,3 +63,39 @@ Add two new cities (Arambagh and Haripal) to the address generator and add a Cit
 3. `layout.tsx` - Updated metadata keywords.
 
 **Build:** Successful, zero errors.
+
+---
+## Task ID: 5 - UI Redesign / Fix the Look
+
+### Work Task
+Complete visual redesign of the address generator page to fix cluttered layout, inconsistent buttons, and messy hero section.
+
+### Work Summary
+
+**Issues Identified (from VLM screenshot analysis):**
+- Inconsistent region toggle buttons (checkbox-like styling)
+- Gender selection buttons with unbalanced visual weight
+- Cluttered hero section taking too much space
+- Too many competing visual elements (stats, info cards, badges)
+- Uneven spacing and alignment issues
+
+**Redesign Changes (`page.tsx` complete rewrite):**
+1. **Removed hero section** - Eliminated the image + description block that dominated the page
+2. **Replaced ToggleGroup** with custom pill-style buttons using plain `<button>` elements
+   - City selector: dark active state (bg-gray-900) vs outlined inactive
+   - Gender selector: blue active for boys, rose active for girls
+3. **Simplified header** - Compact logo + title, removed verbose subtitle
+4. **Cleaner stats row** - 3-column compact grid (Villages, PIN, P.S.) with minimal styling
+5. **Simplified generate button** - Full-width, dark (bg-gray-900), no gradient noise
+6. **Redesigned address card:**
+   - Gender-colored header bar (blue/rose tint)
+   - Clean address typography
+   - Minimal details grid with uppercase labels
+   - Single full-width copy button with checkmark feedback
+7. **Simplified history** - Compact cards without bulky badges
+8. **Removed info cards** - The 4 city description cards at bottom (clutter)
+9. **Minimal footer** - Single centered disclaimer line
+10. **Overall: warm stone/gray color palette** instead of heavy amber/orange
+
+**Build:** Successful, zero errors.
+**TypeScript:** No type errors in app code.
