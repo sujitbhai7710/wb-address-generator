@@ -25,6 +25,7 @@ export default function Home() {
   const [history, setHistory] = useState<HistoryItem[]>([])
   const [addressKey, setAddressKey] = useState(0)
   const [copied, setCopied] = useState(false)
+  const [copiedAddress, setCopiedAddress] = useState(false)
   const { toast } = useToast()
 
   const city = cityData[selectedCity]
@@ -32,6 +33,7 @@ export default function Home() {
   const handleGenerate = useCallback(() => {
     setIsGenerating(true)
     setCopied(false)
+    setCopiedAddress(false)
 
     setTimeout(() => {
       const newAddress = generateAddress(selectedCity)
@@ -64,6 +66,18 @@ export default function Home() {
       toast({ title: 'Failed to copy', variant: 'destructive' })
     }
   }, [currentAddress, currentName, toast])
+
+  const handleCopyAddress = useCallback(async () => {
+    if (!currentAddress) return
+    try {
+      await navigator.clipboard.writeText(currentAddress.fullAddress)
+      setCopiedAddress(true)
+      toast({ title: 'Address copied!', description: 'Only the address line copied.' })
+      setTimeout(() => setCopiedAddress(false), 2000)
+    } catch {
+      toast({ title: 'Failed to copy', variant: 'destructive' })
+    }
+  }, [currentAddress, toast])
 
   const handleCopyHistoryItem = useCallback(
     async (item: HistoryItem) => {
@@ -215,9 +229,23 @@ export default function Home() {
 
               {/* Address */}
               <div className="px-5 py-4">
-                <p className="text-base font-medium text-gray-800 leading-relaxed">
-                  {currentAddress.fullAddress}
-                </p>
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-base font-medium text-gray-800 leading-relaxed flex-1">
+                    {currentAddress.fullAddress}
+                  </p>
+                  <Button
+                    onClick={handleCopyAddress}
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 flex-shrink-0 hover:bg-gray-100 cursor-pointer rounded-lg"
+                  >
+                    {copiedAddress ? (
+                      <Check className="w-4 h-4 text-green-500" />
+                    ) : (
+                      <Copy className="w-4 h-4 text-gray-400" />
+                    )}
+                  </Button>
+                </div>
               </div>
 
               {/* Address Details Grid */}
