@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useCallback } from 'react'
-import { MapPin, Copy, RefreshCw, Clock, Map, Building2, ChevronRight, Sparkles } from 'lucide-react'
+import { MapPin, Copy, RefreshCw, Clock, Map, Building2, ChevronRight, Sparkles, HomeIcon, Hash } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -14,6 +14,7 @@ interface HistoryItem {
   id: number
   address: string
   city: string
+  pin: number
   timestamp: Date
 }
 
@@ -42,6 +43,7 @@ export default function Home() {
         id: Date.now(),
         address: newAddress,
         city: cityData[selectedCity].name,
+        pin: cityData[selectedCity].pin,
         timestamp: new Date(),
       }
       setHistory((prev) => [newHistoryItem, ...prev].slice(0, 5))
@@ -92,6 +94,9 @@ export default function Home() {
     })
   }
 
+  // Count unique post offices
+  const uniquePostOffices = new Set(city.villages.map(v => v.postOffice)).size
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-amber-50/40 via-white to-orange-50/30">
       {/* Header */}
@@ -105,14 +110,14 @@ export default function Home() {
               Random Address Generator
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground">
-              Generate random valid addresses from West Bengal
+              Generate random valid residential addresses from West Bengal
             </p>
           </div>
         </div>
       </header>
 
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-        {/* Hero Section with Illustration */}
+        {/* Hero Section */}
         <div className="relative overflow-hidden rounded-2xl">
           <div className="absolute inset-0 bg-gradient-to-br from-amber-500/10 via-orange-400/5 to-transparent" />
           <div className="relative flex flex-col sm:flex-row items-center gap-6 p-6 sm:p-8">
@@ -122,15 +127,15 @@ export default function Home() {
                 West Bengal Address Generator
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight">
-                Authentic Addresses from{' '}
+                Authentic Residential Addresses from{' '}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-600">
                   Hooghly District
                 </span>
               </h2>
               <p className="text-muted-foreground text-sm sm:text-base leading-relaxed max-w-lg">
-                Generate realistic random addresses from Tarakeswar and Champadanga regions
-                of West Bengal. Each address follows the standard Indian address format with
-                real road names, landmarks, and valid PIN codes.
+                Generate realistic random residential addresses from Tarakeswar and Champadanga
+                regions of West Bengal. Each address follows proper Indian postal format with
+                real village names, correct post offices, and valid PIN codes sourced from India Post.
               </p>
             </div>
             <div className="w-full sm:w-80 h-44 sm:h-48 rounded-xl overflow-hidden shadow-lg shadow-amber-200/40 flex-shrink-0">
@@ -194,16 +199,7 @@ export default function Home() {
           </div>
           <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-amber-100 shadow-sm">
             <div className="w-9 h-9 rounded-lg bg-orange-100 flex items-center justify-center flex-shrink-0">
-              <Building2 className="w-4 h-4 text-orange-600" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Roads</p>
-              <p className="text-sm font-semibold text-gray-900">{city.roads.length}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-amber-100 shadow-sm">
-            <div className="w-9 h-9 rounded-lg bg-green-100 flex items-center justify-center flex-shrink-0">
-              <Map className="w-4 h-4 text-green-600" />
+              <HomeIcon className="w-4 h-4 text-orange-600" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Villages</p>
@@ -211,12 +207,21 @@ export default function Home() {
             </div>
           </div>
           <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-amber-100 shadow-sm">
-            <div className="w-9 h-9 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
-              <Sparkles className="w-4 h-4 text-purple-600" />
+            <div className="w-9 h-9 rounded-lg bg-green-100 flex items-center justify-center flex-shrink-0">
+              <Building2 className="w-4 h-4 text-green-600" />
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Radius</p>
-              <p className="text-sm font-semibold text-gray-900">{city.radius}</p>
+              <p className="text-xs text-muted-foreground">Post Offices</p>
+              <p className="text-sm font-semibold text-gray-900">{uniquePostOffices}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-amber-100 shadow-sm">
+            <div className="w-9 h-9 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
+              <Hash className="w-4 h-4 text-purple-600" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">PIN Code</p>
+              <p className="text-sm font-semibold text-gray-900">{city.pin}</p>
             </div>
           </div>
         </div>
@@ -252,7 +257,7 @@ export default function Home() {
                   <div>
                     <CardTitle className="text-base">Generated Address</CardTitle>
                     <CardDescription className="text-xs">
-                      {city.name}, Hooghly, West Bengal
+                      {city.name}, {city.district}, {city.state}
                     </CardDescription>
                   </div>
                 </div>
@@ -260,7 +265,7 @@ export default function Home() {
                   variant="secondary"
                   className="bg-amber-100 text-amber-700 hover:bg-amber-100 text-xs"
                 >
-                  {cityData[selectedCity].pinCodes.join(' / ')}
+                  PIN: {city.pin}
                 </Badge>
               </div>
             </CardHeader>
@@ -332,15 +337,21 @@ export default function Home() {
                           </span>
                         </div>
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-gray-800 truncate">
+                          <p className="text-sm font-medium text-gray-800 leading-relaxed">
                             {item.address}
                           </p>
-                          <div className="flex items-center gap-2 mt-1">
+                          <div className="flex items-center gap-2 mt-1.5">
                             <Badge
                               variant="secondary"
                               className="text-[10px] px-1.5 py-0 bg-amber-50 text-amber-600"
                             >
                               {item.city}
+                            </Badge>
+                            <Badge
+                              variant="secondary"
+                              className="text-[10px] px-1.5 py-0 bg-green-50 text-green-600"
+                            >
+                              {item.pin}
                             </Badge>
                             <span className="text-[11px] text-muted-foreground">
                               {formatTime(item.timestamp)}
@@ -377,12 +388,13 @@ export default function Home() {
                   Tarakeswar is a town and a municipality in the Hooghly district of West Bengal.
                   It is famous for the Tarakeswar Temple dedicated to Lord Shiva, attracting
                   thousands of pilgrims annually. Addresses cover a 5-6 km radius including
-                  nearby villages.
+                  nearby villages like Ramnagar, Bhimpur, Shyampur, Talpur, and more.
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   <Badge variant="outline" className="text-[10px]">PIN: 712410</Badge>
-                  <Badge variant="outline" className="text-[10px]">PIN: 712409</Badge>
+                  <Badge variant="outline" className="text-[10px]">P.S. Tarakeswar</Badge>
                   <Badge variant="outline" className="text-[10px]">Hooghly District</Badge>
+                  <Badge variant="outline" className="text-[10px]">185+ localities</Badge>
                 </div>
               </div>
             </CardContent>
@@ -397,12 +409,14 @@ export default function Home() {
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Champadanga is a census town in the Hooghly district of West Bengal, known
                   for its rich cultural heritage and educational institutions. The area spans
-                  a 4 km radius covering surrounding villages and localities.
+                  a 4 km radius covering surrounding villages like Binagram, Shyampur, Ramnarayanpur,
+                  and more, all under the Champadanga Sub Post Office.
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  <Badge variant="outline" className="text-[10px]">PIN: 712407</Badge>
-                  <Badge variant="outline" className="text-[10px]">PIN: 712410</Badge>
-                  <Badge variant="outline" className="text-[10px]">PIN: 712411</Badge>
+                  <Badge variant="outline" className="text-[10px]">PIN: 712401</Badge>
+                  <Badge variant="outline" className="text-[10px]">P.S. Tarakeswar</Badge>
+                  <Badge variant="outline" className="text-[10px]">Hooghly District</Badge>
+                  <Badge variant="outline" className="text-[10px]">96+ localities</Badge>
                 </div>
               </div>
             </CardContent>
@@ -419,7 +433,7 @@ export default function Home() {
               <span>Hooghly District, West Bengal, India</span>
             </div>
             <p>
-              Addresses are randomly generated for testing &amp; development purposes only.
+              Addresses are randomly generated using real India Post data for testing purposes only.
             </p>
           </div>
         </div>
