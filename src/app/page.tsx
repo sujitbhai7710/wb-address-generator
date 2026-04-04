@@ -1,0 +1,429 @@
+'use client'
+
+import { useState, useCallback } from 'react'
+import { MapPin, Copy, RefreshCw, Clock, Map, Building2, ChevronRight, Sparkles } from 'lucide-react'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { Separator } from '@/components/ui/separator'
+import { useToast } from '@/hooks/use-toast'
+import { cityData, generateAddress } from '@/lib/address-data'
+
+interface HistoryItem {
+  id: number
+  address: string
+  city: string
+  timestamp: Date
+}
+
+export default function Home() {
+  const [selectedCity, setSelectedCity] = useState('tarakeswar')
+  const [currentAddress, setCurrentAddress] = useState<string | null>(null)
+  const [isGenerating, setIsGenerating] = useState(false)
+  const [history, setHistory] = useState<HistoryItem[]>([])
+  const [addressKey, setAddressKey] = useState(0)
+  const { toast } = useToast()
+
+  const city = cityData[selectedCity]
+
+  const handleGenerate = useCallback(() => {
+    setIsGenerating(true)
+
+    // Small delay for animation effect
+    setTimeout(() => {
+      const newAddress = generateAddress(selectedCity)
+      setCurrentAddress(newAddress)
+      setAddressKey((prev) => prev + 1)
+      setIsGenerating(false)
+
+      // Add to history
+      const newHistoryItem: HistoryItem = {
+        id: Date.now(),
+        address: newAddress,
+        city: cityData[selectedCity].name,
+        timestamp: new Date(),
+      }
+      setHistory((prev) => [newHistoryItem, ...prev].slice(0, 5))
+    }, 300)
+  }, [selectedCity])
+
+  const handleCopy = useCallback(async () => {
+    if (!currentAddress) return
+    try {
+      await navigator.clipboard.writeText(currentAddress)
+      toast({
+        title: 'Copied to clipboard!',
+        description: 'Address has been copied successfully.',
+      })
+    } catch {
+      toast({
+        title: 'Failed to copy',
+        description: 'Please try copying manually.',
+        variant: 'destructive',
+      })
+    }
+  }, [currentAddress, toast])
+
+  const handleCopyHistoryItem = useCallback(
+    async (address: string) => {
+      try {
+        await navigator.clipboard.writeText(address)
+        toast({
+          title: 'Copied to clipboard!',
+          description: 'Address has been copied successfully.',
+        })
+      } catch {
+        toast({
+          title: 'Failed to copy',
+          description: 'Please try copying manually.',
+          variant: 'destructive',
+        })
+      }
+    },
+    [toast]
+  )
+
+  const formatTime = (date: Date) => {
+    return date.toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    })
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-amber-50/40 via-white to-orange-50/30">
+      {/* Header */}
+      <header className="border-b border-amber-100 bg-white/80 backdrop-blur-sm sticky top-0 z-50">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-3">
+          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 shadow-md shadow-amber-200">
+            <MapPin className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">
+              Random Address Generator
+            </h1>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Generate random valid addresses from West Bengal
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+        {/* Hero Section with Illustration */}
+        <div className="relative overflow-hidden rounded-2xl">
+          <div className="absolute inset-0 bg-gradient-to-br from-amber-500/10 via-orange-400/5 to-transparent" />
+          <div className="relative flex flex-col sm:flex-row items-center gap-6 p-6 sm:p-8">
+            <div className="flex-1 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-100/80 text-amber-700 text-xs font-medium">
+                <Sparkles className="w-3.5 h-3.5" />
+                West Bengal Address Generator
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight">
+                Authentic Addresses from{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-600">
+                  Hooghly District
+                </span>
+              </h2>
+              <p className="text-muted-foreground text-sm sm:text-base leading-relaxed max-w-lg">
+                Generate realistic random addresses from Tarakeswar and Champadanga regions
+                of West Bengal. Each address follows the standard Indian address format with
+                real road names, landmarks, and valid PIN codes.
+              </p>
+            </div>
+            <div className="w-full sm:w-80 h-44 sm:h-48 rounded-xl overflow-hidden shadow-lg shadow-amber-200/40 flex-shrink-0">
+              <img
+                src="/hero-illustration.png"
+                alt="West Bengal Village Scene"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* City Selector */}
+        <Card className="border-amber-100 shadow-sm">
+          <CardContent className="pt-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <h3 className="font-semibold text-gray-900 flex items-center gap-2">
+                  <Map className="w-4 h-4 text-amber-500" />
+                  Select Region
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  Choose a city to generate addresses from
+                </p>
+              </div>
+              <ToggleGroup
+                type="single"
+                value={selectedCity}
+                onValueChange={(value) => {
+                  if (value) setSelectedCity(value)
+                }}
+                className="rounded-xl border-amber-200 bg-amber-50/50 overflow-hidden"
+              >
+                <ToggleGroupItem
+                  value="tarakeswar"
+                  className="data-[state=on]:bg-gradient-to-r data-[state=on]:from-amber-500 data-[state=on]:to-orange-500 data-[state=on]:text-white data-[state=on]:shadow-sm px-4 sm:px-6 py-2.5 text-sm font-medium transition-all duration-200"
+                >
+                  🛕 Tarakeswar
+                </ToggleGroupItem>
+                <ToggleGroupItem
+                  value="champadanga"
+                  className="data-[state=on]:bg-gradient-to-r data-[state=on]:from-amber-500 data-[state=on]:to-orange-500 data-[state=on]:text-white data-[state=on]:shadow-sm px-4 sm:px-6 py-2.5 text-sm font-medium transition-all duration-200"
+                >
+                  🏘️ Champadanga
+                </ToggleGroupItem>
+              </ToggleGroup>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* City Info Stats */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-amber-100 shadow-sm">
+            <div className="w-9 h-9 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0">
+              <MapPin className="w-4 h-4 text-amber-600" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Region</p>
+              <p className="text-sm font-semibold text-gray-900">{city.name}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-amber-100 shadow-sm">
+            <div className="w-9 h-9 rounded-lg bg-orange-100 flex items-center justify-center flex-shrink-0">
+              <Building2 className="w-4 h-4 text-orange-600" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Roads</p>
+              <p className="text-sm font-semibold text-gray-900">{city.roads.length}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-amber-100 shadow-sm">
+            <div className="w-9 h-9 rounded-lg bg-green-100 flex items-center justify-center flex-shrink-0">
+              <Map className="w-4 h-4 text-green-600" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Villages</p>
+              <p className="text-sm font-semibold text-gray-900">{city.villages.length}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-amber-100 shadow-sm">
+            <div className="w-9 h-9 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0">
+              <Sparkles className="w-4 h-4 text-purple-600" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Radius</p>
+              <p className="text-sm font-semibold text-gray-900">{city.radius}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Generate Button */}
+        <div className="flex justify-center">
+          <Button
+            onClick={handleGenerate}
+            disabled={isGenerating}
+            size="lg"
+            className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg shadow-amber-200/50 hover:shadow-amber-300/60 transition-all duration-300 h-12 px-8 text-base font-semibold rounded-xl cursor-pointer"
+          >
+            <RefreshCw
+              className={`w-5 h-5 mr-2 ${isGenerating ? 'animate-spin' : ''}`}
+            />
+            {isGenerating ? 'Generating...' : 'Generate Address'}
+          </Button>
+        </div>
+
+        {/* Generated Address Display */}
+        {currentAddress && (
+          <Card
+            key={addressKey}
+            className="border-2 border-amber-200 shadow-lg shadow-amber-100/50 overflow-hidden animate-in fade-in-0 slide-in-from-bottom-4 duration-500"
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-amber-50/50 via-transparent to-orange-50/30 pointer-events-none" />
+            <CardHeader className="relative">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
+                    <MapPin className="w-4 h-4 text-white" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-base">Generated Address</CardTitle>
+                    <CardDescription className="text-xs">
+                      {city.name}, Hooghly, West Bengal
+                    </CardDescription>
+                  </div>
+                </div>
+                <Badge
+                  variant="secondary"
+                  className="bg-amber-100 text-amber-700 hover:bg-amber-100 text-xs"
+                >
+                  {cityData[selectedCity].pinCodes.join(' / ')}
+                </Badge>
+              </div>
+            </CardHeader>
+            <CardContent className="relative">
+              <div className="bg-white rounded-xl border border-amber-100 p-5 sm:p-6">
+                <p className="text-lg sm:text-xl font-medium text-gray-900 leading-relaxed tracking-wide">
+                  {currentAddress}
+                </p>
+              </div>
+              <div className="flex justify-end mt-4">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCopy}
+                  className="border-amber-200 hover:bg-amber-50 hover:border-amber-300 text-amber-700 gap-2 cursor-pointer"
+                >
+                  <Copy className="w-4 h-4" />
+                  Copy Address
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* No address state */}
+        {!currentAddress && (
+          <Card className="border-dashed border-2 border-amber-200 bg-amber-50/30">
+            <CardContent className="pt-6 pb-6">
+              <div className="flex flex-col items-center justify-center py-8 text-center space-y-3">
+                <div className="w-16 h-16 rounded-2xl bg-amber-100 flex items-center justify-center">
+                  <MapPin className="w-8 h-8 text-amber-400" />
+                </div>
+                <div>
+                  <p className="font-semibold text-gray-700">No address generated yet</p>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Click the &quot;Generate Address&quot; button above to get started
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* History Section */}
+        {history.length > 0 && (
+          <div className="space-y-4">
+            <Separator className="bg-amber-100" />
+            <div className="flex items-center gap-2">
+              <Clock className="w-4 h-4 text-amber-500" />
+              <h3 className="font-semibold text-gray-900">Recent History</h3>
+              <Badge variant="outline" className="text-xs text-muted-foreground">
+                Last {history.length}
+              </Badge>
+            </div>
+
+            <div className="space-y-2">
+              {history.map((item, index) => (
+                <Card
+                  key={item.id}
+                  className="border border-amber-100/80 shadow-sm hover:shadow-md hover:border-amber-200 transition-all duration-200 animate-in fade-in-0 slide-in-from-bottom-2 duration-300"
+                  style={{ animationDelay: `${index * 50}ms` }}
+                >
+                  <CardContent className="py-3 px-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3 min-w-0 flex-1">
+                        <div className="w-6 h-6 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <span className="text-xs font-bold text-amber-600">
+                            {history.length - index}
+                          </span>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-gray-800 truncate">
+                            {item.address}
+                          </p>
+                          <div className="flex items-center gap-2 mt-1">
+                            <Badge
+                              variant="secondary"
+                              className="text-[10px] px-1.5 py-0 bg-amber-50 text-amber-600"
+                            >
+                              {item.city}
+                            </Badge>
+                            <span className="text-[11px] text-muted-foreground">
+                              {formatTime(item.timestamp)}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-7 w-7 flex-shrink-0 hover:bg-amber-50 cursor-pointer"
+                        onClick={() => handleCopyHistoryItem(item.address)}
+                      >
+                        <Copy className="w-3.5 h-3.5 text-muted-foreground" />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Info Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Card className="border-amber-100 shadow-sm">
+            <CardContent className="pt-6">
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <ChevronRight className="w-4 h-4 text-amber-500" />
+                  <h4 className="font-semibold text-sm text-gray-900">About Tarakeswar</h4>
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Tarakeswar is a town and a municipality in the Hooghly district of West Bengal.
+                  It is famous for the Tarakeswar Temple dedicated to Lord Shiva, attracting
+                  thousands of pilgrims annually. Addresses cover a 5-6 km radius including
+                  nearby villages.
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  <Badge variant="outline" className="text-[10px]">PIN: 712410</Badge>
+                  <Badge variant="outline" className="text-[10px]">PIN: 712409</Badge>
+                  <Badge variant="outline" className="text-[10px]">Hooghly District</Badge>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="border-amber-100 shadow-sm">
+            <CardContent className="pt-6">
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <ChevronRight className="w-4 h-4 text-amber-500" />
+                  <h4 className="font-semibold text-sm text-gray-900">About Champadanga</h4>
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Champadanga is a census town in the Hooghly district of West Bengal, known
+                  for its rich cultural heritage and educational institutions. The area spans
+                  a 4 km radius covering surrounding villages and localities.
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  <Badge variant="outline" className="text-[10px]">PIN: 712407</Badge>
+                  <Badge variant="outline" className="text-[10px]">PIN: 712410</Badge>
+                  <Badge variant="outline" className="text-[10px]">PIN: 712411</Badge>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-amber-100 bg-white/60 mt-12">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
+            <div className="flex items-center gap-2">
+              <MapPin className="w-3.5 h-3.5 text-amber-400" />
+              <span>Hooghly District, West Bengal, India</span>
+            </div>
+            <p>
+              Addresses are randomly generated for testing &amp; development purposes only.
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  )
+}
