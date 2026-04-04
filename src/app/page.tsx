@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useCallback } from 'react'
-import { MapPin, Copy, RefreshCw, Clock, User, ChevronDown, Check } from 'lucide-react'
+import { MapPin, Copy, RefreshCw, Clock, User, Check } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -91,7 +91,7 @@ export default function Home() {
       <header className="bg-white border-b border-gray-100">
         <div className="max-w-2xl mx-auto px-5 py-5 flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center">
-            <MapPin className="w-4.5 h-4.5 text-white" />
+            <MapPin className="w-[18px] h-[18px] text-white" />
           </div>
           <div>
             <h1 className="text-lg font-bold text-gray-900 tracking-tight">
@@ -185,7 +185,7 @@ export default function Home() {
         {currentAddress && currentName && (
           <Card
             key={addressKey}
-            className="border border-gray-200 shadow-sm bg-white animate-in fade-in-0 slide-in-from-bottom-3 duration-400 overflow-hidden"
+            className="border border-gray-200 shadow-sm bg-white overflow-hidden"
           >
             <CardContent className="p-0">
               {/* Name Header */}
