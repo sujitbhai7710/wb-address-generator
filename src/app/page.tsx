@@ -264,9 +264,20 @@ export default function Home() {
             <CardContent className="relative space-y-4">
               {/* Full Address */}
               <div className="bg-white rounded-xl border border-amber-100 p-5 sm:p-6">
-                <p className="text-lg sm:text-xl font-medium text-gray-900 leading-relaxed tracking-wide">
-                  {currentAddress.fullAddress}
-                </p>
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-lg sm:text-xl font-medium text-gray-900 leading-relaxed tracking-wide flex-1">
+                    {currentAddress.fullAddress}
+                  </p>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={handleCopy}
+                    className="h-9 w-9 flex-shrink-0 border-amber-200 hover:bg-amber-50 hover:border-amber-300 text-amber-700 cursor-pointer"
+                    title="Copy address"
+                  >
+                    <Copy className="w-4 h-4" />
+                  </Button>
+                </div>
               </div>
 
               {/* City, State, PIN breakdown section */}
